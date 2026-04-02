@@ -1,0 +1,83 @@
+id: "group_by"
+title: "GROUP BY & Aggregates"
+tier: 1
+description: "Group rows and compute aggregate values."
+
+cheatsheet: |
+  -- Aggregate functions (work on groups of rows)
+  COUNT(*), COUNT(column)  -- count rows (or non-NULL values)
+  SUM(column)              -- sum of values
+  AVG(column)              -- average
+  MIN(column), MAX(column) -- minimum / maximum
+
+  -- GROUP BY: one result row per group
+  SELECT department_id, AVG(salary)
+  FROM employees
+  GROUP BY department_id;
+
+  -- Multiple columns in GROUP BY
+  SELECT department_id, title, COUNT(*)
+  FROM employees
+  GROUP BY department_id, title;
+
+exercises:
+  - id: "count_all"
+    title: "Total Employees"
+    description: "Count the total number of employees."
+    difficulty: 1
+    hints:
+      - "Use SELECT COUNT(*) FROM employees"
+    solution: "SELECT COUNT(*) AS total FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "avg_salary"
+    title: "Average Salary"
+    description: "Find the average salary across all employees."
+    difficulty: 1
+    hints:
+      - "Use AVG(salary)"
+    solution: "SELECT AVG(salary) AS avg_salary FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "count_per_dept"
+    title: "Employees Per Department"
+    description: "Show the department_id and the number of employees in each department."
+    difficulty: 1
+    hints:
+      - "GROUP BY department_id and use COUNT(*)"
+    solution: "SELECT department_id, COUNT(*) AS emp_count FROM employees GROUP BY department_id;"
+    validation:
+      mode: "unordered"
+
+  - id: "avg_salary_per_dept"
+    title: "Average Salary by Department"
+    description: "Show each department_id with the average salary, rounded to 2 decimal places."
+    difficulty: 2
+    hints:
+      - "Use ROUND(AVG(salary), 2)"
+      - "GROUP BY department_id"
+    solution: "SELECT department_id, ROUND(AVG(salary), 2) AS avg_salary FROM employees GROUP BY department_id;"
+    validation:
+      mode: "unordered"
+
+  - id: "min_max_salary"
+    title: "Salary Range by Department"
+    description: "For each department, show the department_id, minimum salary, and maximum salary."
+    difficulty: 1
+    hints:
+      - "Use MIN(salary) and MAX(salary) with GROUP BY"
+    solution: "SELECT department_id, MIN(salary) AS min_salary, MAX(salary) AS max_salary FROM employees GROUP BY department_id;"
+    validation:
+      mode: "unordered"
+
+  - id: "orders_per_status"
+    title: "Orders by Status"
+    description: "Count how many orders exist for each status (completed, pending, cancelled)."
+    difficulty: 1
+    hints:
+      - "GROUP BY status"
+    solution: "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status;"
+    validation:
+      mode: "unordered"

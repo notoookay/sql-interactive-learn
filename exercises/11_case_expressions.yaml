@@ -1,0 +1,79 @@
+id: "case_expressions"
+title: "CASE Expressions"
+tier: 2
+description: "Add conditional logic to your queries."
+
+cheatsheet: |
+  -- Simple CASE (compare to fixed values)
+  CASE status
+      WHEN 'completed' THEN 'Done'
+      WHEN 'pending' THEN 'In Progress'
+      ELSE 'Other'
+  END
+
+  -- Searched CASE (arbitrary conditions)
+  CASE
+      WHEN salary > 100000 THEN 'High'
+      WHEN salary > 70000 THEN 'Mid'
+      ELSE 'Low'
+  END
+
+  -- CASE in aggregation (conditional counting)
+  SELECT
+      COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed,
+      COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending
+  FROM orders;
+
+exercises:
+  - id: "case_salary_tier"
+    title: "Salary Tiers"
+    description: "Show each employee's name, salary, and a salary_tier column: 'High' if salary > 100000, 'Mid' if > 70000, otherwise 'Low'."
+    difficulty: 1
+    hints:
+      - "Use a searched CASE expression"
+      - "CASE WHEN salary > 100000 THEN 'High' WHEN salary > 70000 THEN 'Mid' ELSE 'Low' END"
+    solution: "SELECT name, salary, CASE WHEN salary > 100000 THEN 'High' WHEN salary > 70000 THEN 'Mid' ELSE 'Low' END AS salary_tier FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "case_order_status"
+    title: "Friendly Status Labels"
+    description: "Show order id and a friendly_status column: 'completed' → 'Done', 'pending' → 'In Progress', 'cancelled' → 'Cancelled'."
+    difficulty: 1
+    hints:
+      - "Use a simple CASE on the status column"
+    solution: "SELECT id, CASE status WHEN 'completed' THEN 'Done' WHEN 'pending' THEN 'In Progress' WHEN 'cancelled' THEN 'Cancelled' END AS friendly_status FROM orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "case_conditional_count"
+    title: "Order Status Pivot"
+    description: "Show a single row with three columns: completed_count, pending_count, cancelled_count — counting orders of each status."
+    difficulty: 2
+    hints:
+      - "Use COUNT(CASE WHEN ... THEN 1 END) for each status"
+      - "No GROUP BY needed — it's one row total"
+    solution: "SELECT COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed_count, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_count, COUNT(CASE WHEN status = 'cancelled' THEN 1 END) AS cancelled_count FROM orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "case_in_order_by"
+    title: "Custom Sort Order"
+    description: "List all departments ordered by a custom priority: Engineering first, then Finance, then the rest alphabetically. Show name only."
+    difficulty: 2
+    hints:
+      - "Use CASE in ORDER BY to assign sort priorities"
+      - "CASE name WHEN 'Engineering' THEN 0 WHEN 'Finance' THEN 1 ELSE 2 END, then name"
+    solution: "SELECT name FROM departments ORDER BY CASE name WHEN 'Engineering' THEN 0 WHEN 'Finance' THEN 1 ELSE 2 END, name;"
+    validation:
+      mode: "ordered"
+
+  - id: "case_group_bucket"
+    title: "Price Buckets"
+    description: "Group products into price buckets: 'Budget' (< 50), 'Mid' (50-200), 'Premium' (> 200). Show the bucket and count of products in each."
+    difficulty: 2
+    hints:
+      - "Use CASE to create the bucket, then GROUP BY that expression"
+    solution: "SELECT CASE WHEN price < 50 THEN 'Budget' WHEN price <= 200 THEN 'Mid' ELSE 'Premium' END AS price_bucket, COUNT(*) AS product_count FROM products GROUP BY price_bucket;"
+    validation:
+      mode: "unordered"

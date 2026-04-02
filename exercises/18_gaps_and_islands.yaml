@@ -1,0 +1,71 @@
+id: "gaps_and_islands"
+title: "Gaps & Islands"
+tier: 3
+description: "Detect consecutive sequences and gaps in data — a classic interview topic."
+
+cheatsheet: |
+  -- The key technique: subtract ROW_NUMBER from the sequence value.
+  -- Consecutive values will produce the same group identifier.
+
+  -- Example: find consecutive date ranges
+  WITH numbered AS (
+      SELECT date,
+             ROW_NUMBER() OVER (ORDER BY date) AS rn,
+             julianday(date) - ROW_NUMBER() OVER (ORDER BY date) AS grp
+      FROM events
+  )
+  SELECT MIN(date) AS start_date, MAX(date) AS end_date, COUNT(*) AS length
+  FROM numbered
+  GROUP BY grp;
+
+  -- For gaps: look at the difference between consecutive rows
+  -- Use LAG/LEAD to compare adjacent rows
+
+exercises:
+  - id: "find_order_gaps"
+    title: "Find Date Gaps"
+    description: "Find gaps in order dates — pairs of consecutive order dates where more than 3 days passed between them. Show prev_date, next_date, and gap_days. Order by prev_date."
+    difficulty: 3
+    expected_output_hint: "Look for gaps longer than 3 days between consecutive distinct order dates"
+    hints:
+      - "First get distinct order dates, ordered"
+      - "Use LEAD to get the next date"
+      - "Calculate the gap: julianday(next_date) - julianday(current_date)"
+      - "Filter WHERE gap > 3"
+    solution: "WITH dated AS (SELECT DISTINCT order_date FROM orders), with_next AS (SELECT order_date, LEAD(order_date) OVER (ORDER BY order_date) AS next_date FROM dated) SELECT order_date AS prev_date, next_date, CAST(julianday(next_date) - julianday(order_date) AS INTEGER) AS gap_days FROM with_next WHERE next_date IS NOT NULL AND julianday(next_date) - julianday(order_date) > 3 ORDER BY order_date;"
+    validation:
+      mode: "ordered"
+
+  - id: "consecutive_orders_employee"
+    title: "Employee Order Streaks"
+    description: "For employee_id 2, find groups of consecutive order dates (within 5 days of each other). Show each group's start date, end date, and number of orders."
+    difficulty: 3
+    hints:
+      - "Filter for employee_id = 2 first"
+      - "Use ROW_NUMBER and date arithmetic to create group identifiers"
+      - "Orders within 5 days of the previous order belong to the same streak"
+    solution: "WITH emp_orders AS (SELECT order_date, ROW_NUMBER() OVER (ORDER BY order_date) AS rn FROM orders WHERE employee_id = 2), grouped AS (SELECT order_date, rn, julianday(order_date) - rn * 5 AS grp FROM emp_orders) SELECT MIN(order_date) AS streak_start, MAX(order_date) AS streak_end, COUNT(*) AS order_count FROM grouped GROUP BY grp ORDER BY streak_start;"
+    validation:
+      mode: "ordered"
+
+  - id: "island_detection"
+    title: "Status Islands"
+    description: "Orders are ordered by id. Find 'islands' of consecutive orders with the same status. Show status, start_id, end_id, and island_length. Order by start_id."
+    difficulty: 3
+    hints:
+      - "Use ROW_NUMBER() partitioned by status minus overall ROW_NUMBER()"
+      - "Consecutive same-status rows will get the same group number"
+    solution: "WITH numbered AS (SELECT id, status, ROW_NUMBER() OVER (ORDER BY id) - ROW_NUMBER() OVER (PARTITION BY status ORDER BY id) AS grp FROM orders) SELECT status, MIN(id) AS start_id, MAX(id) AS end_id, COUNT(*) AS island_length FROM numbered GROUP BY status, grp ORDER BY start_id;"
+    validation:
+      mode: "ordered"
+
+  - id: "missing_ids"
+    title: "Missing Order IDs"
+    description: "Check if there are any missing (non-consecutive) order IDs between the minimum and maximum id in the orders table. Show each missing id. If none are missing, return empty."
+    difficulty: 2
+    hints:
+      - "Generate a sequence of expected IDs using a recursive CTE"
+      - "Then EXCEPT the actual IDs"
+    solution: "WITH RECURSIVE seq AS (SELECT MIN(id) AS id FROM orders UNION ALL SELECT id + 1 FROM seq WHERE id < (SELECT MAX(id) FROM orders)) SELECT seq.id AS missing_id FROM seq LEFT JOIN orders o ON seq.id = o.id WHERE o.id IS NULL;"
+    validation:
+      mode: "unordered"

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} - SQL Learn{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ul>
+        <li><a href="/">Topics</a></li>
+        <li>{{ topic.title }}</li>
+    </ul>
+</nav>
+
+<h1>{{ topic.title }}</h1>
+<p>{{ topic.description }}</p>
+
+<details open>
+    <summary><strong>Cheat Sheet</strong></summary>
+    <pre><code>{{ topic.cheatsheet }}</code></pre>
+</details>
+
+<h2>Exercises</h2>
+<div class="exercise-list">
+    {% for ex in topic.exercises %}
+    <a href="/exercise/{{ topic.id }}/{{ ex.id }}" class="exercise-card" role="button" class="outline">
+        <span class="exercise-title">{{ loop.index }}. {{ ex.title }}</span>
+        <span class="exercise-difficulty">
+            {% for i in range(ex.difficulty) %}<span class="dot diff-{{ ex.difficulty }}"></span>{% endfor %}
+        </span>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

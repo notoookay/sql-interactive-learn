@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}SQL Interactive Learn{% endblock %}
+
+{% block content %}
+<h1>SQL Interactive Learn</h1>
+<p>Refresh your SQL skills with hands-on exercises. Pick a topic to start.</p>
+
+{% for tier_num, tier in tiers.items() %}
+{% if tier.topics %}
+<section>
+    <h2>
+        {% if tier_num == 1 %}&#x1F7E2; {% elif tier_num == 2 %}&#x1F7E1; {% else %}&#x1F534; {% endif %}
+        {{ tier.name }}
+    </h2>
+    <div class="grid">
+        {% for topic in tier.topics %}
+        <article>
+            <header>
+                <a href="/topic/{{ topic.id }}"><strong>{{ topic.title }}</strong></a>
+            </header>
+            <p>{{ topic.description }}</p>
+            <footer>
+                <small>{{ topic.exercises | length }} exercises</small>
+                <small class="difficulty-dots">
+                    {% for i in range(topic.tier) %}<span class="dot tier-{{ tier_num }}"></span>{% endfor %}
+                </small>
+            </footer>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

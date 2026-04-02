@@ -1,0 +1,75 @@
+id: "select_basics"
+title: "SELECT Basics"
+tier: 1
+description: "Learn to retrieve data from tables using SELECT."
+
+cheatsheet: |
+  SELECT column1, column2 FROM table_name;
+  SELECT * FROM table_name;              -- all columns
+  SELECT DISTINCT column FROM table;     -- unique values
+  SELECT column AS alias FROM table;     -- rename column in output
+  SELECT column1, column2 FROM table LIMIT n;  -- first n rows
+
+exercises:
+  - id: "select_all_employees"
+    title: "Select All Employees"
+    description: "Retrieve all columns and all rows from the employees table."
+    difficulty: 1
+    hints:
+      - "Use SELECT * to get all columns"
+      - "The table name is 'employees'"
+    solution: "SELECT * FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "select_name_salary"
+    title: "Names and Salaries"
+    description: "Show only the name and salary columns from the employees table."
+    difficulty: 1
+    hints:
+      - "List specific columns after SELECT, separated by commas"
+    solution: "SELECT name, salary FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "select_distinct_titles"
+    title: "Distinct Job Titles"
+    description: "List all unique job titles in the employees table."
+    difficulty: 1
+    hints:
+      - "Use SELECT DISTINCT to remove duplicates"
+      - "The column is called 'title'"
+    solution: "SELECT DISTINCT title FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "select_alias"
+    title: "Column Aliases"
+    description: "Show employee names as 'employee_name' and salary as 'annual_pay' from the employees table."
+    difficulty: 1
+    expected_output_hint: "Should have columns named employee_name and annual_pay"
+    hints:
+      - "Use AS to rename columns: SELECT col AS alias"
+    solution: "SELECT name AS employee_name, salary AS annual_pay FROM employees;"
+    validation:
+      mode: "exact"
+
+  - id: "select_limit"
+    title: "First Five Products"
+    description: "Show all columns from the products table, but only the first 5 rows."
+    difficulty: 1
+    hints:
+      - "Use LIMIT to restrict the number of rows returned"
+    solution: "SELECT * FROM products LIMIT 5;"
+    validation:
+      mode: "ordered"
+
+  - id: "select_distinct_categories"
+    title: "Product Categories"
+    description: "List all unique product categories."
+    difficulty: 1
+    hints:
+      - "Use SELECT DISTINCT on the category column of the products table"
+    solution: "SELECT DISTINCT category FROM products;"
+    validation:
+      mode: "unordered"

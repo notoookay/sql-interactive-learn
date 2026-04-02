@@ -1,0 +1,67 @@
+id: "indexes_views"
+title: "Indexes & Views"
+tier: 2
+description: "Create indexes for performance and views for reusable queries."
+
+cheatsheet: |
+  -- Create an index (speeds up WHERE/JOIN on that column)
+  CREATE INDEX idx_name ON table(column);
+  CREATE INDEX idx_multi ON table(col1, col2);  -- composite index
+
+  -- See query plan (how SQLite executes your query)
+  EXPLAIN QUERY PLAN SELECT ...;
+
+  -- Create a view (saved query that acts like a table)
+  CREATE VIEW view_name AS SELECT ...;
+
+  -- Query a view like a table
+  SELECT * FROM view_name WHERE ...;
+
+  -- Drop
+  DROP INDEX idx_name;
+  DROP VIEW view_name;
+
+exercises:
+  - id: "create_index"
+    title: "Index on Salary"
+    description: "Create an index called 'idx_emp_salary' on the salary column of the employees table."
+    difficulty: 1
+    hints:
+      - "CREATE INDEX idx_emp_salary ON employees(salary);"
+    solution: "CREATE INDEX idx_emp_salary ON employees(salary);"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT name FROM sqlite_master WHERE type='index' AND name='idx_emp_salary';"
+
+  - id: "create_view"
+    title: "Department Summary View"
+    description: "Create a view called 'dept_summary' that shows each department's name, employee count, and average salary."
+    difficulty: 2
+    hints:
+      - "CREATE VIEW dept_summary AS SELECT ..."
+      - "Join departments with employees, GROUP BY department"
+    solution: "CREATE VIEW dept_summary AS SELECT d.name, COUNT(e.id) AS emp_count, AVG(e.salary) AS avg_salary FROM departments d LEFT JOIN employees e ON d.id = e.department_id GROUP BY d.id, d.name;"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT name FROM sqlite_master WHERE type='view' AND name='dept_summary';"
+
+  - id: "query_view"
+    title: "Use the Employees Table"
+    description: "Show all employees in Engineering (department_id = 1) with salary above 80000. Just a regular query — this shows what views are useful for."
+    difficulty: 1
+    hints:
+      - "SELECT * FROM employees WHERE department_id = 1 AND salary > 80000"
+    solution: "SELECT * FROM employees WHERE department_id = 1 AND salary > 80000;"
+    validation:
+      mode: "unordered"
+
+  - id: "composite_index"
+    title: "Composite Index"
+    description: "Create a composite index called 'idx_orders_emp_date' on the orders table covering (employee_id, order_date)."
+    difficulty: 2
+    hints:
+      - "CREATE INDEX idx_orders_emp_date ON orders(employee_id, order_date);"
+    solution: "CREATE INDEX idx_orders_emp_date ON orders(employee_id, order_date);"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT name FROM sqlite_master WHERE type='index' AND name='idx_orders_emp_date';"

@@ -1,0 +1,56 @@
+id: "transactions"
+title: "Transactions"
+tier: 2
+description: "Understand how transactions work to ensure data consistency."
+
+cheatsheet: |
+  -- A transaction groups multiple statements into one atomic operation
+  BEGIN TRANSACTION;
+    UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+    UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+  COMMIT;
+
+  -- If something goes wrong, roll back all changes
+  ROLLBACK;
+
+  -- Savepoints: partial rollback within a transaction
+  SAVEPOINT sp1;
+    -- do some work
+  ROLLBACK TO sp1;   -- undo back to savepoint
+  RELEASE sp1;       -- discard savepoint (keep changes)
+
+  -- Note: In this platform, all DML is auto-rolled-back.
+  -- These exercises test your understanding of the concepts.
+
+exercises:
+  - id: "basic_transaction"
+    title: "Transfer Budget"
+    description: "Write two statements in a single transaction: subtract 50000 from Engineering's budget (id=1) and add 50000 to Marketing's budget (id=2). Use BEGIN and COMMIT."
+    difficulty: 2
+    hints:
+      - "BEGIN TRANSACTION; UPDATE ...; UPDATE ...; COMMIT;"
+    solution: "BEGIN TRANSACTION; UPDATE departments SET budget = budget - 50000 WHERE id = 1; UPDATE departments SET budget = budget + 50000 WHERE id = 2; COMMIT;"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT id, budget FROM departments WHERE id IN (1, 2) ORDER BY id;"
+
+  - id: "understand_atomicity"
+    title: "Check Department Budgets"
+    description: "Show all department names and budgets, ordered by budget descending. This is a read query to see the current state."
+    difficulty: 1
+    hints:
+      - "Simple SELECT with ORDER BY"
+    solution: "SELECT name, budget FROM departments ORDER BY budget DESC;"
+    validation:
+      mode: "ordered"
+
+  - id: "savepoint_concept"
+    title: "Promote an Employee"
+    description: "Give employee id=4 (David Brown) a new title 'Senior Engineer' and a salary increase to 85000."
+    difficulty: 1
+    hints:
+      - "UPDATE employees SET title = ..., salary = ... WHERE id = 4"
+    solution: "UPDATE employees SET title = 'Senior Engineer', salary = 85000 WHERE id = 4;"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT title, salary FROM employees WHERE id = 4;"

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.title }} - SQL Learn{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/lib/codemirror.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/theme/monokai.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/show-hint.min.css">
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ul>
+        <li><a href="/">Topics</a></li>
+        <li><a href="/topic/{{ topic.id }}">{{ topic.title }}</a></li>
+        <li>{{ exercise.title }}</li>
+    </ul>
+</nav>
+
+<div class="exercise-layout">
+    <div class="exercise-info">
+        <h2>{{ exercise.title }}</h2>
+        <p>{{ exercise.description }}</p>
+        {% if exercise.expected_output_hint %}
+        <p class="hint-text"><em>Expected: {{ exercise.expected_output_hint }}</em></p>
+        {% endif %}
+
+        {% if exercise.hints %}
+        <div class="hints-section">
+            <strong>Hints</strong>
+            {% for hint in exercise.hints %}
+            <details class="hint-detail">
+                <summary>Hint {{ loop.index }}</summary>
+                <p>{{ hint }}</p>
+            </details>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="schema-sidebar">
+        <details>
+            <summary><strong>Schema Reference</strong></summary>
+            <div id="schema-ref">Loading...</div>
+        </details>
+    </div>
+</div>
+
+<div class="editor-section">
+    <textarea id="sql-editor">SELECT * FROM </textarea>
+    <div class="editor-toolbar">
+        <div class="editor-buttons">
+            <button id="run-btn" class="outline" onclick="runQuery()">Run (Ctrl+Enter)</button>
+            <button id="submit-btn" onclick="submitAnswer('{{ topic.id }}', '{{ exercise.id }}')">Submit Answer</button>
+            <button id="solution-btn" class="outline secondary" onclick="showSolution('{{ topic.id }}', '{{ exercise.id }}')">Show Solution</button>
+        </div>
+        <div class="exercise-nav">
+            {% if prev_ex %}
+            <a href="/exercise/{{ topic.id }}/{{ prev_ex.id }}" role="button" class="outline secondary">Previous</a>
+            {% endif %}
+            {% if next_ex %}
+            <a href="/exercise/{{ topic.id }}/{{ next_ex.id }}" role="button" class="outline">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="result-section" class="result-section" style="display:none">
+    <div id="result-status"></div>
+    <div id="result-table-wrapper"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/mode/sql/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/show-hint.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/sql-hint.min.js"></script>
+<script>
+    initEditor();
+    loadSchema();
+</script>
+{% endblock %}

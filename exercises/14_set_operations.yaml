@@ -1,0 +1,71 @@
+id: "set_operations"
+title: "Set Operations"
+tier: 2
+description: "Combine result sets with UNION, INTERSECT, and EXCEPT."
+
+cheatsheet: |
+  -- UNION: combine rows from two queries (removes duplicates)
+  SELECT name FROM employees UNION SELECT name FROM customers;
+
+  -- UNION ALL: combine rows (keeps duplicates)
+  SELECT name FROM employees UNION ALL SELECT name FROM customers;
+
+  -- INTERSECT: only rows that appear in BOTH queries
+  SELECT product_id FROM orders INTERSECT SELECT product_id FROM customer_orders;
+
+  -- EXCEPT: rows in first query but NOT in second
+  SELECT product_id FROM orders EXCEPT SELECT product_id FROM customer_orders;
+
+  -- Rules: both queries must have same number of columns with compatible types
+
+exercises:
+  - id: "union_basic"
+    title: "All People"
+    description: "Create a combined list of all unique names from both the employees and customers tables. Single column: name."
+    difficulty: 1
+    hints:
+      - "SELECT name FROM employees UNION SELECT name FROM customers"
+    solution: "SELECT name FROM employees UNION SELECT name FROM customers;"
+    validation:
+      mode: "unordered"
+
+  - id: "union_all"
+    title: "All Orders Combined"
+    description: "Combine the product_id and order_date from both the orders table and customer_orders table. Keep duplicates. Show product_id and order_date."
+    difficulty: 1
+    hints:
+      - "Use UNION ALL to keep duplicates"
+    solution: "SELECT product_id, order_date FROM orders UNION ALL SELECT product_id, order_date FROM customer_orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "intersect_products"
+    title: "Products Ordered by Both"
+    description: "Find product_ids that appear in both the orders table AND the customer_orders table."
+    difficulty: 2
+    hints:
+      - "Use INTERSECT between two SELECT product_id queries"
+    solution: "SELECT product_id FROM orders INTERSECT SELECT product_id FROM customer_orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "except_products"
+    title: "Internal-Only Products"
+    description: "Find product_ids that appear in internal orders (orders table) but NOT in customer orders (customer_orders table)."
+    difficulty: 2
+    hints:
+      - "Use EXCEPT — first query minus second query"
+    solution: "SELECT product_id FROM orders EXCEPT SELECT product_id FROM customer_orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "union_with_label"
+    title: "Combined Orders with Source"
+    description: "Show all orders from both tables with a 'source' label. From orders: show id, product_id, order_date, 'internal' as source. From customer_orders: show id, product_id, order_date, 'customer' as source. Use UNION ALL."
+    difficulty: 2
+    hints:
+      - "Add a literal string column: SELECT id, product_id, order_date, 'internal' AS source FROM orders"
+      - "UNION ALL with the same pattern for customer_orders"
+    solution: "SELECT id, product_id, order_date, 'internal' AS source FROM orders UNION ALL SELECT id, product_id, order_date, 'customer' AS source FROM customer_orders;"
+    validation:
+      mode: "unordered"

@@ -1,0 +1,73 @@
+id: "having"
+title: "HAVING"
+tier: 2
+description: "Filter groups after aggregation — WHERE filters rows, HAVING filters groups."
+
+cheatsheet: |
+  -- HAVING filters groups (after GROUP BY)
+  -- WHERE filters rows (before GROUP BY)
+
+  SELECT department_id, COUNT(*)
+  FROM employees
+  GROUP BY department_id
+  HAVING COUNT(*) > 3;
+
+  -- You can use HAVING with any aggregate
+  HAVING AVG(salary) > 80000
+  HAVING SUM(quantity) >= 10
+  HAVING MIN(price) < 50
+
+  -- Full order of clauses:
+  -- SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT
+
+exercises:
+  - id: "having_count"
+    title: "Large Departments"
+    description: "Find departments that have more than 3 employees. Show department_id and employee count."
+    difficulty: 1
+    hints:
+      - "GROUP BY department_id, then HAVING COUNT(*) > 3"
+    solution: "SELECT department_id, COUNT(*) AS emp_count FROM employees GROUP BY department_id HAVING COUNT(*) > 3;"
+    validation:
+      mode: "unordered"
+
+  - id: "having_avg"
+    title: "High Average Salary Departments"
+    description: "Find departments where the average salary exceeds 80000. Show department_id and average salary."
+    difficulty: 1
+    hints:
+      - "HAVING AVG(salary) > 80000"
+    solution: "SELECT department_id, AVG(salary) AS avg_salary FROM employees GROUP BY department_id HAVING AVG(salary) > 80000;"
+    validation:
+      mode: "unordered"
+
+  - id: "having_where_combo"
+    title: "Active High-Volume Orderers"
+    description: "Among completed orders only, find employees who placed more than 3 completed orders. Show employee_id and order count."
+    difficulty: 2
+    hints:
+      - "WHERE filters before grouping, HAVING filters after"
+      - "WHERE status = 'completed' ... HAVING COUNT(*) > 3"
+    solution: "SELECT employee_id, COUNT(*) AS order_count FROM orders WHERE status = 'completed' GROUP BY employee_id HAVING COUNT(*) > 3;"
+    validation:
+      mode: "unordered"
+
+  - id: "having_sum"
+    title: "Big Spender Categories"
+    description: "Find product categories where total stock across all products exceeds 200. Show category and total stock."
+    difficulty: 2
+    hints:
+      - "GROUP BY category, HAVING SUM(stock) > 200"
+    solution: "SELECT category, SUM(stock) AS total_stock FROM products GROUP BY category HAVING SUM(stock) > 200;"
+    validation:
+      mode: "unordered"
+
+  - id: "having_multiple"
+    title: "Goldilocks Departments"
+    description: "Find departments with between 2 and 4 employees (inclusive) AND an average salary between 60000 and 100000. Show department_id, count, and avg salary."
+    difficulty: 3
+    hints:
+      - "You can have multiple conditions in HAVING with AND"
+    solution: "SELECT department_id, COUNT(*) AS emp_count, AVG(salary) AS avg_salary FROM employees GROUP BY department_id HAVING COUNT(*) BETWEEN 2 AND 4 AND AVG(salary) BETWEEN 60000 AND 100000;"
+    validation:
+      mode: "unordered"

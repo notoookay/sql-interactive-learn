@@ -1,0 +1,76 @@
+id: "joins"
+title: "JOINs"
+tier: 1
+description: "Combine data from multiple tables using JOINs."
+
+cheatsheet: |
+  -- INNER JOIN: only matching rows from both tables
+  SELECT * FROM a INNER JOIN b ON a.id = b.a_id;
+
+  -- LEFT JOIN: all rows from left table, matched rows from right (NULL if no match)
+  SELECT * FROM a LEFT JOIN b ON a.id = b.a_id;
+
+  -- You can join multiple tables
+  SELECT * FROM a JOIN b ON a.id = b.a_id JOIN c ON b.id = c.b_id;
+
+  -- Use table aliases for cleaner syntax
+  SELECT e.name, d.name FROM employees e JOIN departments d ON e.department_id = d.id;
+
+exercises:
+  - id: "inner_join_basic"
+    title: "Employees with Departments"
+    description: "Show each employee's name alongside their department name. Use INNER JOIN."
+    difficulty: 1
+    expected_output_hint: "20 rows, columns: employee name, department name"
+    hints:
+      - "JOIN employees with departments ON department_id = departments.id"
+      - "Use aliases: SELECT e.name, d.name FROM employees e JOIN departments d ..."
+    solution: "SELECT e.name, d.name FROM employees e INNER JOIN departments d ON e.department_id = d.id;"
+    validation:
+      mode: "unordered"
+
+  - id: "join_with_filter"
+    title: "Engineering Employees (via JOIN)"
+    description: "Show names and salaries of employees in the 'Engineering' department, using a JOIN (not a hardcoded department_id)."
+    difficulty: 2
+    hints:
+      - "JOIN employees with departments, then filter WHERE departments.name = 'Engineering'"
+    solution: "SELECT e.name, e.salary FROM employees e JOIN departments d ON e.department_id = d.id WHERE d.name = 'Engineering';"
+    validation:
+      mode: "unordered"
+
+  - id: "left_join"
+    title: "All Departments with Employee Count"
+    description: "Show each department name and the count of employees in it. Include departments with zero employees (if any)."
+    difficulty: 2
+    hints:
+      - "Use LEFT JOIN from departments to employees"
+      - "Use COUNT(e.id) to count — COUNT of NULL is 0"
+      - "Don't forget GROUP BY"
+    solution: "SELECT d.name, COUNT(e.id) AS employee_count FROM departments d LEFT JOIN employees e ON d.id = e.department_id GROUP BY d.id, d.name;"
+    validation:
+      mode: "unordered"
+
+  - id: "multi_table_join"
+    title: "Order Details"
+    description: "Show the employee name, product name, quantity, and order_date for all completed orders."
+    difficulty: 2
+    hints:
+      - "Join orders with employees AND products"
+      - "Filter WHERE status = 'completed'"
+    solution: "SELECT e.name, p.name, o.quantity, o.order_date FROM orders o JOIN employees e ON o.employee_id = e.id JOIN products p ON o.product_id = p.id WHERE o.status = 'completed';"
+    validation:
+      mode: "unordered"
+
+  - id: "join_total_spent"
+    title: "Employee Order Totals"
+    description: "For each employee who has placed orders, show their name and the total amount spent (quantity * product price). Sort by total descending."
+    difficulty: 3
+    expected_output_hint: "One row per employee who placed orders"
+    hints:
+      - "Join orders with employees and products"
+      - "Use SUM(o.quantity * p.price) for total"
+      - "GROUP BY employee, ORDER BY total DESC"
+    solution: "SELECT e.name, SUM(o.quantity * p.price) AS total_spent FROM orders o JOIN employees e ON o.employee_id = e.id JOIN products p ON o.product_id = p.id GROUP BY e.id, e.name ORDER BY total_spent DESC;"
+    validation:
+      mode: "ordered"

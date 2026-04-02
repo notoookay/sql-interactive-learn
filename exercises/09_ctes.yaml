@@ -1,0 +1,73 @@
+id: "ctes"
+title: "Common Table Expressions (CTEs)"
+tier: 2
+description: "Write readable queries using WITH clauses."
+
+cheatsheet: |
+  -- Basic CTE
+  WITH cte_name AS (
+      SELECT ...
+  )
+  SELECT * FROM cte_name;
+
+  -- Multiple CTEs
+  WITH
+      cte1 AS (SELECT ...),
+      cte2 AS (SELECT ... FROM cte1)
+  SELECT * FROM cte2;
+
+  -- Recursive CTE (for hierarchies)
+  WITH RECURSIVE tree AS (
+      SELECT id, name, manager_id, 0 AS depth FROM employees WHERE manager_id IS NULL
+      UNION ALL
+      SELECT e.id, e.name, e.manager_id, t.depth + 1
+      FROM employees e JOIN tree t ON e.manager_id = t.id
+  )
+  SELECT * FROM tree;
+
+exercises:
+  - id: "basic_cte"
+    title: "Department Averages CTE"
+    description: "Using a CTE, first compute the average salary per department, then select departments where the average is above 80000."
+    difficulty: 2
+    hints:
+      - "WITH dept_avg AS (SELECT department_id, AVG(salary) AS avg_sal FROM employees GROUP BY department_id)"
+      - "Then SELECT from dept_avg WHERE avg_sal > 80000"
+    solution: "WITH dept_avg AS (SELECT department_id, AVG(salary) AS avg_sal FROM employees GROUP BY department_id) SELECT * FROM dept_avg WHERE avg_sal > 80000;"
+    validation:
+      mode: "unordered"
+
+  - id: "multi_cte"
+    title: "Orders Analysis"
+    description: "Using CTEs: (1) compute total orders per employee, (2) compute average orders across employees, (3) find employees with above-average order counts. Show employee_id and order_count."
+    difficulty: 3
+    hints:
+      - "First CTE: count orders per employee_id"
+      - "Second CTE: AVG of those counts"
+      - "Final SELECT: filter where order_count > avg"
+    solution: "WITH emp_orders AS (SELECT employee_id, COUNT(*) AS order_count FROM orders GROUP BY employee_id), avg_orders AS (SELECT AVG(order_count) AS avg_count FROM emp_orders) SELECT employee_id, order_count FROM emp_orders, avg_orders WHERE order_count > avg_count;"
+    validation:
+      mode: "unordered"
+
+  - id: "recursive_cte"
+    title: "Organization Hierarchy"
+    description: "Using a recursive CTE, show the full org chart: employee name, manager_id, and depth (0 for top-level VPs). Order by depth then name."
+    difficulty: 3
+    expected_output_hint: "20 rows — every employee with their depth in the hierarchy"
+    hints:
+      - "Start with employees WHERE manager_id IS NULL (depth 0)"
+      - "UNION ALL with employees joined to the CTE on manager_id"
+      - "Increment depth by 1 each level"
+    solution: "WITH RECURSIVE org AS (SELECT id, name, manager_id, 0 AS depth FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, e.manager_id, o.depth + 1 FROM employees e JOIN org o ON e.manager_id = o.id) SELECT name, manager_id, depth FROM org ORDER BY depth, name;"
+    validation:
+      mode: "ordered"
+
+  - id: "cte_reuse"
+    title: "Reuse a CTE"
+    description: "Using a CTE called 'high_earners' (salary > 90000), show: (1) the count of high earners, and (2) their average salary. Return one row with two columns."
+    difficulty: 2
+    hints:
+      - "Define the CTE, then SELECT COUNT(*) and AVG(salary) from it"
+    solution: "WITH high_earners AS (SELECT * FROM employees WHERE salary > 90000) SELECT COUNT(*) AS count, AVG(salary) AS avg_salary FROM high_earners;"
+    validation:
+      mode: "unordered"

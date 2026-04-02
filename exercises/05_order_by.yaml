@@ -1,0 +1,63 @@
+id: "order_by"
+title: "ORDER BY, LIMIT & OFFSET"
+tier: 1
+description: "Sort results and paginate through them."
+
+cheatsheet: |
+  ORDER BY column ASC;       -- ascending (default)
+  ORDER BY column DESC;      -- descending
+  ORDER BY col1, col2 DESC;  -- multi-column sort
+  LIMIT n;                   -- return at most n rows
+  LIMIT n OFFSET m;          -- skip m rows, then return n
+
+exercises:
+  - id: "order_salary_desc"
+    title: "Highest Paid First"
+    description: "List all employees ordered by salary from highest to lowest."
+    difficulty: 1
+    hints:
+      - "Use ORDER BY salary DESC"
+    solution: "SELECT * FROM employees ORDER BY salary DESC;"
+    validation:
+      mode: "ordered"
+
+  - id: "order_hire_date"
+    title: "Newest Hires"
+    description: "List employees ordered by hire_date, most recent first."
+    difficulty: 1
+    hints:
+      - "Use ORDER BY hire_date DESC"
+    solution: "SELECT * FROM employees ORDER BY hire_date DESC;"
+    validation:
+      mode: "ordered"
+
+  - id: "order_multi"
+    title: "Department Then Salary"
+    description: "List employees ordered by department_id ascending, then by salary descending within each department."
+    difficulty: 2
+    hints:
+      - "ORDER BY can take multiple columns: ORDER BY col1 ASC, col2 DESC"
+    solution: "SELECT * FROM employees ORDER BY department_id ASC, salary DESC;"
+    validation:
+      mode: "ordered"
+
+  - id: "top_3_products"
+    title: "Top 3 Expensive Products"
+    description: "Show the 3 most expensive products (name and price only)."
+    difficulty: 1
+    hints:
+      - "ORDER BY price DESC LIMIT 3"
+    solution: "SELECT name, price FROM products ORDER BY price DESC LIMIT 3;"
+    validation:
+      mode: "ordered"
+
+  - id: "pagination"
+    title: "Page 2 of Products"
+    description: "Show products 6-10 when ordered by name alphabetically (i.e., skip the first 5, show next 5)."
+    difficulty: 2
+    hints:
+      - "Use LIMIT 5 OFFSET 5"
+      - "ORDER BY name first"
+    solution: "SELECT * FROM products ORDER BY name LIMIT 5 OFFSET 5;"
+    validation:
+      mode: "ordered"

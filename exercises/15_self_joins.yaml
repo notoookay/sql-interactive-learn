@@ -1,0 +1,62 @@
+id: "self_joins"
+title: "Self-Joins"
+tier: 3
+description: "Join a table with itself — essential for hierarchical data and comparisons."
+
+cheatsheet: |
+  -- Self-join: join a table to itself using aliases
+  SELECT e.name AS employee, m.name AS manager
+  FROM employees e
+  LEFT JOIN employees m ON e.manager_id = m.id;
+
+  -- Common uses:
+  -- 1. Find employee's manager
+  -- 2. Find peers (same manager)
+  -- 3. Compare rows within the same table
+  -- 4. Hierarchical queries
+
+exercises:
+  - id: "employee_manager"
+    title: "Who's My Manager?"
+    description: "Show each employee's name and their manager's name. If they have no manager, show NULL. Name columns: employee, manager."
+    difficulty: 2
+    hints:
+      - "Self-join: employees e LEFT JOIN employees m ON e.manager_id = m.id"
+      - "Use LEFT JOIN so employees without a manager still appear"
+    solution: "SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.id;"
+    validation:
+      mode: "unordered"
+
+  - id: "find_peers"
+    title: "Find Peers"
+    description: "Find pairs of employees who share the same manager. Show manager's name, employee1 name, employee2 name. Avoid duplicates (only show each pair once)."
+    difficulty: 3
+    hints:
+      - "Self-join employees twice on the same manager_id"
+      - "Use e1.id < e2.id to avoid duplicates and self-pairing"
+      - "Join with a third employees alias for the manager name"
+    solution: "SELECT m.name AS manager, e1.name AS employee1, e2.name AS employee2 FROM employees e1 JOIN employees e2 ON e1.manager_id = e2.manager_id AND e1.id < e2.id JOIN employees m ON e1.manager_id = m.id;"
+    validation:
+      mode: "unordered"
+
+  - id: "earns_more_than_manager"
+    title: "Earns More Than Manager"
+    description: "Find employees who earn more than their manager. Show the employee name, their salary, the manager name, and the manager's salary."
+    difficulty: 2
+    hints:
+      - "Self-join and compare salaries"
+      - "WHERE e.salary > m.salary"
+    solution: "SELECT e.name AS employee, e.salary AS emp_salary, m.name AS manager, m.salary AS mgr_salary FROM employees e JOIN employees m ON e.manager_id = m.id WHERE e.salary > m.salary;"
+    validation:
+      mode: "unordered"
+
+  - id: "manager_team_size"
+    title: "Manager Team Size"
+    description: "For each manager, show their name and how many direct reports they have. Only include people who actually manage someone. Sort by team size descending."
+    difficulty: 2
+    hints:
+      - "Join employees to themselves: manager's id = report's manager_id"
+      - "GROUP BY manager, COUNT the reports"
+    solution: "SELECT m.name AS manager, COUNT(*) AS team_size FROM employees e JOIN employees m ON e.manager_id = m.id GROUP BY m.id, m.name ORDER BY team_size DESC;"
+    validation:
+      mode: "ordered"

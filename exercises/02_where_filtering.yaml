@@ -1,0 +1,87 @@
+id: "where_filtering"
+title: "WHERE Filtering"
+tier: 1
+description: "Filter rows using WHERE with various conditions."
+
+cheatsheet: |
+  SELECT * FROM table WHERE condition;
+  WHERE salary > 80000              -- comparison: =, !=, <, >, <=, >=
+  WHERE name = 'Alice'              -- string match (use single quotes)
+  WHERE salary BETWEEN 50000 AND 80000  -- range (inclusive)
+  WHERE city IN ('NYC', 'LA')       -- match any in list
+  WHERE name LIKE 'A%'              -- pattern: % = any chars, _ = one char
+  WHERE email IS NULL               -- check for NULL
+  WHERE salary > 70000 AND dept = 1 -- combine with AND, OR, NOT
+
+exercises:
+  - id: "where_salary"
+    title: "High Earners"
+    description: "Find all employees with a salary greater than 90000."
+    difficulty: 1
+    hints:
+      - "Use WHERE salary > 90000"
+    solution: "SELECT * FROM employees WHERE salary > 90000;"
+    validation:
+      mode: "unordered"
+
+  - id: "where_department"
+    title: "Engineering Team"
+    description: "Find all employees in department_id 1 (Engineering)."
+    difficulty: 1
+    hints:
+      - "Use WHERE department_id = 1"
+    solution: "SELECT * FROM employees WHERE department_id = 1;"
+    validation:
+      mode: "unordered"
+
+  - id: "where_like"
+    title: "Names Starting With 'A'"
+    description: "Find all employees whose name starts with the letter 'A'."
+    difficulty: 1
+    hints:
+      - "Use the LIKE operator with a pattern"
+      - "'A%' matches anything starting with A"
+    solution: "SELECT * FROM employees WHERE name LIKE 'A%';"
+    validation:
+      mode: "unordered"
+
+  - id: "where_between"
+    title: "Mid-Range Salaries"
+    description: "Find employees with salaries between 60000 and 80000 (inclusive)."
+    difficulty: 1
+    hints:
+      - "Use BETWEEN for inclusive range checks"
+    solution: "SELECT * FROM employees WHERE salary BETWEEN 60000 AND 80000;"
+    validation:
+      mode: "unordered"
+
+  - id: "where_in"
+    title: "Specific Departments"
+    description: "Find employees in departments 2 or 3 (Marketing or Sales)."
+    difficulty: 1
+    hints:
+      - "Use IN (2, 3) to match multiple values"
+    solution: "SELECT * FROM employees WHERE department_id IN (2, 3);"
+    validation:
+      mode: "unordered"
+
+  - id: "where_null"
+    title: "No Manager"
+    description: "Find all employees who have no manager (manager_id is NULL)."
+    difficulty: 1
+    hints:
+      - "Use IS NULL to check for NULL values"
+      - "Don't use = NULL — that doesn't work in SQL"
+    solution: "SELECT * FROM employees WHERE manager_id IS NULL;"
+    validation:
+      mode: "unordered"
+
+  - id: "where_and_or"
+    title: "Combined Conditions"
+    description: "Find employees in department 1 who earn more than 80000."
+    difficulty: 2
+    hints:
+      - "Combine conditions with AND"
+    solution: "SELECT * FROM employees WHERE department_id = 1 AND salary > 80000;"
+    validation:
+      mode: "unordered"

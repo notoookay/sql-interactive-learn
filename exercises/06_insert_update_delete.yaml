@@ -1,0 +1,77 @@
+id: "insert_update_delete"
+title: "INSERT, UPDATE & DELETE"
+tier: 1
+description: "Modify data with INSERT, UPDATE, and DELETE statements. Don't worry — changes are automatically rolled back!"
+
+cheatsheet: |
+  -- Insert a single row
+  INSERT INTO table (col1, col2) VALUES (val1, val2);
+
+  -- Insert multiple rows
+  INSERT INTO table (col1, col2) VALUES (val1, val2), (val3, val4);
+
+  -- Update rows
+  UPDATE table SET col1 = val1 WHERE condition;
+
+  -- Delete rows
+  DELETE FROM table WHERE condition;
+
+  -- IMPORTANT: Always use WHERE with UPDATE/DELETE to avoid affecting all rows!
+
+exercises:
+  - id: "insert_department"
+    title: "Add a Department"
+    description: "Insert a new department with id 6, name 'Research', and budget 350000."
+    difficulty: 1
+    hints:
+      - "INSERT INTO departments (id, name, budget) VALUES (...)"
+    solution: "INSERT INTO departments (id, name, budget) VALUES (6, 'Research', 350000);"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT * FROM departments WHERE id = 6;"
+
+  - id: "update_salary"
+    title: "Give a Raise"
+    description: "Increase Bob Smith's salary by 10000 (his id is 2)."
+    difficulty: 1
+    hints:
+      - "Use UPDATE employees SET salary = salary + 10000 WHERE ..."
+    solution: "UPDATE employees SET salary = salary + 10000 WHERE id = 2;"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT salary FROM employees WHERE id = 2;"
+
+  - id: "delete_cancelled"
+    title: "Remove Cancelled Orders"
+    description: "Delete all orders with status 'cancelled'."
+    difficulty: 1
+    hints:
+      - "DELETE FROM orders WHERE status = 'cancelled'"
+    solution: "DELETE FROM orders WHERE status = 'cancelled';"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT COUNT(*) AS cnt FROM orders WHERE status = 'cancelled';"
+
+  - id: "update_multiple"
+    title: "Department Budget Cut"
+    description: "Reduce all department budgets by 10% (multiply by 0.9)."
+    difficulty: 2
+    hints:
+      - "UPDATE departments SET budget = budget * 0.9"
+      - "No WHERE needed — this applies to all departments"
+    solution: "UPDATE departments SET budget = budget * 0.9;"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT id, ROUND(budget, 2) AS budget FROM departments ORDER BY id;"
+
+  - id: "insert_multiple"
+    title: "Bulk Insert Products"
+    description: "Insert two new products: 'Tablet' (Electronics, $499.99, stock 35) with id 16, and 'Desk Fan' (Furniture, $39.99, stock 60) with id 17."
+    difficulty: 2
+    hints:
+      - "You can insert multiple rows in one INSERT statement"
+      - "INSERT INTO products VALUES (...), (...);"
+    solution: "INSERT INTO products (id, name, category, price, stock) VALUES (16, 'Tablet', 'Electronics', 499.99, 35), (17, 'Desk Fan', 'Furniture', 39.99, 60);"
+    validation:
+      mode: "dml"
+      verify_query: "SELECT * FROM products WHERE id IN (16, 17) ORDER BY id;"

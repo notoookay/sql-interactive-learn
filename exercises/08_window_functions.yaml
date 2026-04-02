@@ -1,0 +1,76 @@
+id: "window_functions"
+title: "Window Functions"
+tier: 2
+description: "Perform calculations across rows related to the current row, without collapsing them."
+
+cheatsheet: |
+  -- Window function syntax
+  function() OVER (
+      [PARTITION BY col]    -- group rows (like GROUP BY, but keeps all rows)
+      [ORDER BY col]        -- order within the partition
+  )
+
+  -- Ranking functions
+  ROW_NUMBER() OVER (ORDER BY col)      -- 1, 2, 3, 4 (no ties)
+  RANK() OVER (ORDER BY col)            -- 1, 2, 2, 4 (gaps after ties)
+  DENSE_RANK() OVER (ORDER BY col)      -- 1, 2, 2, 3 (no gaps)
+
+  -- Value functions
+  LAG(col, n) OVER (ORDER BY col)       -- value from n rows before
+  LEAD(col, n) OVER (ORDER BY col)      -- value from n rows after
+
+  -- Aggregate as window function
+  SUM(col) OVER (PARTITION BY grp ORDER BY col)  -- running sum within partition
+
+exercises:
+  - id: "row_number"
+    title: "Row Numbers"
+    description: "Show all employees with a row number ordered by salary descending. Columns: row_num, name, salary."
+    difficulty: 1
+    hints:
+      - "ROW_NUMBER() OVER (ORDER BY salary DESC)"
+    solution: "SELECT ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num, name, salary FROM employees;"
+    validation:
+      mode: "ordered"
+
+  - id: "rank_salary"
+    title: "Salary Rank"
+    description: "Rank all employees by salary (highest first). Show name, salary, and rank. Use RANK() — ties should get the same rank."
+    difficulty: 1
+    hints:
+      - "RANK() OVER (ORDER BY salary DESC)"
+    solution: "SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS salary_rank FROM employees;"
+    validation:
+      mode: "ordered"
+
+  - id: "dense_rank_by_dept"
+    title: "Rank Within Department"
+    description: "Within each department, rank employees by salary (highest first) using DENSE_RANK. Show department_id, name, salary, and rank."
+    difficulty: 2
+    hints:
+      - "Use PARTITION BY department_id"
+      - "DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)"
+    solution: "SELECT department_id, name, salary, DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS dept_rank FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "lag_salary"
+    title: "Previous Employee's Salary"
+    description: "Show each employee's name, salary, and the salary of the previous employee (ordered by hire_date). Name the lagged column prev_salary."
+    difficulty: 2
+    hints:
+      - "Use LAG(salary, 1) OVER (ORDER BY hire_date)"
+      - "The first row will have NULL for prev_salary"
+    solution: "SELECT name, salary, LAG(salary, 1) OVER (ORDER BY hire_date) AS prev_salary FROM employees;"
+    validation:
+      mode: "ordered"
+
+  - id: "running_count"
+    title: "Running Employee Count"
+    description: "Show each employee's name, hire_date, and a running count of total employees hired up to that date (ordered by hire_date)."
+    difficulty: 2
+    hints:
+      - "Use COUNT(*) OVER (ORDER BY hire_date) — this gives a cumulative count"
+    solution: "SELECT name, hire_date, COUNT(*) OVER (ORDER BY hire_date) AS running_count FROM employees;"
+    validation:
+      mode: "ordered"

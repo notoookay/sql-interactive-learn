@@ -1,0 +1,74 @@
+id: "ranking"
+title: "Ranking Problems"
+tier: 3
+description: "Classic interview problems involving ranking, top-N, and percentiles."
+
+cheatsheet: |
+  -- Top N per group: use ROW_NUMBER + subquery/CTE
+  WITH ranked AS (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY group_col ORDER BY val DESC) AS rn
+      FROM table
+  )
+  SELECT * FROM ranked WHERE rn <= N;
+
+  -- Nth highest value
+  SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET n-1;
+
+  -- Percentile (approximate)
+  NTILE(4) OVER (ORDER BY salary)  -- quartiles (1-4)
+  PERCENT_RANK() OVER (ORDER BY salary)  -- 0.0 to 1.0
+
+exercises:
+  - id: "top_earner_per_dept"
+    title: "Top Earner per Department"
+    description: "Find the highest-paid employee in each department. Show department_id, employee name, and salary."
+    difficulty: 2
+    expected_output_hint: "5 rows — one per department"
+    hints:
+      - "Use ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC)"
+      - "Wrap in a CTE or subquery, filter WHERE rn = 1"
+    solution: "WITH ranked AS (SELECT department_id, name, salary, ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rn FROM employees) SELECT department_id, name, salary FROM ranked WHERE rn = 1;"
+    validation:
+      mode: "unordered"
+
+  - id: "top_2_per_dept"
+    title: "Top 2 per Department"
+    description: "Find the top 2 highest-paid employees in each department. Show department_id, name, salary, and rank."
+    difficulty: 2
+    hints:
+      - "Same pattern as top-1 but filter WHERE rn <= 2"
+    solution: "WITH ranked AS (SELECT department_id, name, salary, ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rn FROM employees) SELECT department_id, name, salary, rn AS rank FROM ranked WHERE rn <= 2;"
+    validation:
+      mode: "unordered"
+
+  - id: "second_highest_salary"
+    title: "Second Highest Salary"
+    description: "Find the second highest distinct salary in the company. Return a single value column named second_highest."
+    difficulty: 2
+    hints:
+      - "ORDER BY salary DESC, use LIMIT 1 OFFSET 1"
+      - "Use DISTINCT to handle ties"
+    solution: "SELECT DISTINCT salary AS second_highest FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;"
+    validation:
+      mode: "unordered"
+
+  - id: "salary_quartiles"
+    title: "Salary Quartiles"
+    description: "Assign each employee to a salary quartile (1=lowest, 4=highest). Show name, salary, and quartile."
+    difficulty: 2
+    hints:
+      - "Use NTILE(4) OVER (ORDER BY salary)"
+    solution: "SELECT name, salary, NTILE(4) OVER (ORDER BY salary) AS quartile FROM employees;"
+    validation:
+      mode: "unordered"
+
+  - id: "dense_rank_challenge"
+    title: "Nth Highest with Ties"
+    description: "Find all employees who have the 3rd highest distinct salary. Use DENSE_RANK."
+    difficulty: 3
+    hints:
+      - "DENSE_RANK handles ties without gaps"
+      - "Wrap in a CTE, filter WHERE dr = 3"
+    solution: "WITH ranked AS (SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS dr FROM employees) SELECT name, salary FROM ranked WHERE dr = 3;"
+    validation:
+      mode: "unordered"

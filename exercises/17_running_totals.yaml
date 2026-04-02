@@ -1,0 +1,74 @@
+id: "running_totals"
+title: "Running Totals & Moving Aggregates"
+tier: 3
+description: "Cumulative sums, moving averages, and year-over-year comparisons."
+
+cheatsheet: |
+  -- Running total (cumulative sum)
+  SUM(amount) OVER (ORDER BY date) AS running_total
+
+  -- Running total within partitions
+  SUM(amount) OVER (PARTITION BY category ORDER BY date) AS cat_running_total
+
+  -- Moving average (last 3 rows)
+  AVG(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
+
+  -- Frame specifications:
+  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW  -- default for running totals
+  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW           -- last 3 rows
+  ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING            -- 3-row sliding window
+
+exercises:
+  - id: "running_total_orders"
+    title: "Cumulative Order Quantity"
+    description: "Show each order's id, order_date, quantity, and a running total of quantity ordered by order_date then id. Name it cumulative_qty."
+    difficulty: 2
+    hints:
+      - "SUM(quantity) OVER (ORDER BY order_date, id)"
+    solution: "SELECT id, order_date, quantity, SUM(quantity) OVER (ORDER BY order_date, id) AS cumulative_qty FROM orders;"
+    validation:
+      mode: "ordered"
+
+  - id: "running_total_by_employee"
+    title: "Per-Employee Running Total"
+    description: "For each employee's orders, show order id, employee_id, quantity, and the running total of their orders (partitioned by employee, ordered by order_date)."
+    difficulty: 2
+    hints:
+      - "Use PARTITION BY employee_id in the OVER clause"
+    solution: "SELECT id, employee_id, quantity, SUM(quantity) OVER (PARTITION BY employee_id ORDER BY order_date, id) AS emp_running_total FROM orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "moving_avg"
+    title: "3-Order Moving Average"
+    description: "Show each order's id, order_date, quantity, and the moving average of quantity over the current and previous 2 orders (ordered by order_date, id). Round to 2 decimal places."
+    difficulty: 3
+    hints:
+      - "Use ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"
+      - "AVG(quantity) OVER (ORDER BY order_date, id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)"
+    solution: "SELECT id, order_date, quantity, ROUND(AVG(quantity) OVER (ORDER BY order_date, id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg FROM orders;"
+    validation:
+      mode: "ordered"
+
+  - id: "pct_of_total"
+    title: "Percentage of Total"
+    description: "For each order, show id, quantity, and what percentage that quantity is of the total quantity across all orders. Round to 2 decimal places. Name it pct_of_total."
+    difficulty: 2
+    hints:
+      - "Use SUM(quantity) OVER () — empty OVER() gives the grand total"
+      - "ROUND(100.0 * quantity / SUM(quantity) OVER (), 2)"
+    solution: "SELECT id, quantity, ROUND(100.0 * quantity / SUM(quantity) OVER (), 2) AS pct_of_total FROM orders;"
+    validation:
+      mode: "unordered"
+
+  - id: "month_over_month"
+    title: "Monthly Order Comparison"
+    description: "Show each month (as YYYY-MM), total orders that month, and the previous month's total. Use LAG. Order by month."
+    difficulty: 3
+    expected_output_hint: "3 rows for Jan, Feb, Mar 2024"
+    hints:
+      - "First aggregate by month: strftime('%Y-%m', order_date)"
+      - "Then use LAG to get previous month's count"
+    solution: "WITH monthly AS (SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS order_count FROM orders GROUP BY strftime('%Y-%m', order_date)) SELECT month, order_count, LAG(order_count) OVER (ORDER BY month) AS prev_month_count FROM monthly ORDER BY month;"
+    validation:
+      mode: "ordered"

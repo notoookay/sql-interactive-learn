@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}SQL Sandbox - SQL Learn{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/lib/codemirror.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/theme/monokai.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/show-hint.min.css">
+{% endblock %}
+
+{% block content %}
+<h1>SQL Sandbox</h1>
+<p>Run any SQL you want. The database resets on page reload or via the Reset DB button.</p>
+
+<div class="sandbox-layout">
+    <div class="schema-sidebar-full">
+        <strong>Schema Reference</strong>
+        <div id="schema-ref">Loading...</div>
+    </div>
+</div>
+
+<div class="editor-section">
+    <textarea id="sql-editor">SELECT * FROM employees LIMIT 10;</textarea>
+    <div class="editor-toolbar">
+        <button id="run-btn" onclick="runQuery()">Run (Ctrl+Enter)</button>
+    </div>
+</div>
+
+<div id="result-section" class="result-section" style="display:none">
+    <div id="result-status"></div>
+    <div id="result-table-wrapper"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/mode/sql/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/show-hint.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5/addon/hint/sql-hint.min.js"></script>
+<script>
+    initEditor();
+    loadSchema();
+</script>
+{% endblock %}

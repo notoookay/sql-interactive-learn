@@ -1,0 +1,73 @@
+id: "subqueries"
+title: "Subqueries"
+tier: 1
+description: "Use queries inside queries to solve complex problems."
+
+cheatsheet: |
+  -- Subquery in WHERE (returns one value)
+  SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
+
+  -- Subquery in WHERE with IN (returns multiple values)
+  SELECT * FROM employees WHERE department_id IN (SELECT id FROM departments WHERE budget > 200000);
+
+  -- Correlated subquery (references outer query)
+  SELECT * FROM employees e
+  WHERE salary > (SELECT AVG(salary) FROM employees WHERE department_id = e.department_id);
+
+  -- Subquery in FROM (derived table)
+  SELECT * FROM (SELECT department_id, AVG(salary) AS avg_sal FROM employees GROUP BY department_id) sub;
+
+exercises:
+  - id: "subquery_avg"
+    title: "Above Average Salary"
+    description: "Find all employees whose salary is above the company-wide average."
+    difficulty: 2
+    hints:
+      - "Use a subquery to compute AVG(salary)"
+      - "WHERE salary > (SELECT AVG(salary) FROM employees)"
+    solution: "SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);"
+    validation:
+      mode: "unordered"
+
+  - id: "subquery_in"
+    title: "Big Budget Departments"
+    description: "Find employees who work in departments with a budget over 200000."
+    difficulty: 2
+    hints:
+      - "First, find department ids with budget > 200000"
+      - "Use WHERE department_id IN (subquery)"
+    solution: "SELECT * FROM employees WHERE department_id IN (SELECT id FROM departments WHERE budget > 200000);"
+    validation:
+      mode: "unordered"
+
+  - id: "subquery_correlated"
+    title: "Above Department Average"
+    description: "Find employees who earn more than the average salary in their own department."
+    difficulty: 3
+    hints:
+      - "This needs a correlated subquery — the inner query references the outer query"
+      - "WHERE salary > (SELECT AVG(salary) FROM employees WHERE department_id = e.department_id)"
+    solution: "SELECT * FROM employees e WHERE salary > (SELECT AVG(salary) FROM employees WHERE department_id = e.department_id);"
+    validation:
+      mode: "unordered"
+
+  - id: "subquery_max"
+    title: "Highest Paid Employee"
+    description: "Find the employee(s) with the highest salary using a subquery."
+    difficulty: 2
+    hints:
+      - "Use WHERE salary = (SELECT MAX(salary) FROM employees)"
+    solution: "SELECT * FROM employees WHERE salary = (SELECT MAX(salary) FROM employees);"
+    validation:
+      mode: "unordered"
+
+  - id: "subquery_exists"
+    title: "Employees Who Placed Orders"
+    description: "Find employees who have placed at least one order. Use a subquery (not a JOIN)."
+    difficulty: 2
+    hints:
+      - "Use WHERE id IN (SELECT employee_id FROM orders)"
+      - "Or use WHERE EXISTS (SELECT 1 FROM orders WHERE employee_id = employees.id)"
+    solution: "SELECT * FROM employees WHERE id IN (SELECT DISTINCT employee_id FROM orders);"
+    validation:
+      mode: "unordered"
